@@ -1,12 +1,12 @@
 # 04 장: 커링
 
-## Can't Live If Livin' Is without You
+## 너 없인 못 살아 (Can't Live If Livin' Is without You)
 
-제 아버지는 사람이 그것들을 얻기 전까지 없이 살 수 있는 것들이 있다고 말씀하신 적이 있어요. 전자레인지나 스마트폰 등등이 그렇지요. 우리 중의 오래된 사람들은 인터넷 없는 삶을 사는 것을 기억할 것이에요. 저에게는 커링이 이 목록에 있습니다.
+제 아버지는 "직접 써보기 전까지는 그것 없이도 얼마든지 살 수 있다고 생각하는 물건들이 있다"고 말씀하신 적이 있습니다. 전자레인지나 스마트폰 같은 것들이 그렇죠. 우리 중 조금 나이가 있는 분들은 인터넷 없이 살던 시절을 기억할 것입니다. 저에게는 **커링(Currying)**이 바로 그런 존재입니다.
 
-커링의 개념은 간단해요. 함수가 예상하는 인자보다 적은 인자로 함수를 부르는 것이지요. 그리고 이 때 함수는 나머지 인자를 함수를 받는 함수를 반환해요.
+커링의 개념은 간단합니다. 함수가 기대하는 인자보다 적은 수의 인자로 함수를 호출하는 것입니다. 그러면 함수는 나머지 인자들을 받을 또 다른 함수를 반환합니다.
 
-당신은 모든 인자를 한번에 넘겨주거나 단순히 인자를 하나씩 넘겨주는 것 중에 선택할 수 있어요.
+모든 인자를 한 번에 넘겨줄 수도 있고, 인자를 하나씩 차례대로 넘겨줄 수도 있습니다:
 
 ```js
 const add = (x) => (y) => x + y;
@@ -17,9 +17,9 @@ increment(2); // 3
 addTen(2); // 12
 ```
 
-우리는 인자를 하나 받고 함수를 반환하는 `add`를 만들었어요. 이것을 호출해서 반환되는 함수는 클로져를 이용해 첫번째 인자를 기억하지요. 하지만 두 인자를 한번에 부르는 것은 좀 복잡한 일입니다. 그래서 우리는 함수를 조금 더 쉽게 만들고 호출할 수 있게 해주는 특별한 도우미 함수인 `curry`를 사용해 볼 것입니다.
+우리는 인자를 하나 받아 함수를 반환하는 `add`를 만들었습니다. 반환된 함수는 클로저를 이용해 첫 번째 인자를 기억합니다. 하지만 매번 수동으로 이렇게 작성하는 것은 번거롭습니다. 그래서 우리는 함수를 훨씬 쉽게 커링하고 호출할 수 있도록 도와주는 특별한 도우미 함수인 `curry`를 사용할 것입니다.
 
-재미를 위해 몇가지 커리된 함수를 만들어볼까요. 이제부터 우리는 [Appendix A - Essential Function Support](./appendix_a.md)에 정의된 `curry`를 소환할것입니다.
+[부록 A: 필수 함수 지원](./appendix_a.md)에 정의된 `curry`를 사용해 유용한 커리 함수들을 만들어 봅시다:
 
 ```js
 const match = curry((what, s) => s.match(what));
@@ -28,9 +28,7 @@ const filter = curry((f, xs) => xs.filter(f));
 const map = curry((f, xs) => xs.map(f));
 ```
 
-여기서 사용한 패턴은 간단하지만 주목할 점이 있습니다. 저는 의도적으로 데이터(String, Array)를 마지막 인자에 두었어요. 왜 이렇게 했는지는 차차 명확해질겁니다.
-
-(`/r/g` 문법은 **모든 'r'**을 가르키는 정규 표현식입니다. 궁금하다면 [정규 표현식](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions)에 대한 글을 읽어보세요.)
+여기서 사용한 패턴에 주목하세요. 의도적으로 처리할 데이터(문자열, 배열)를 맨 마지막 인자로 두었습니다. 이렇게 인자 순서를 정한 이유는 곧 명확해질 것입니다.
 
 ```js
 match(/r/g, "hello world"); // [ 'r' ]
@@ -49,81 +47,48 @@ const censored = noVowels("*"); // x => x.replace(/[aeiou]/ig, '*')
 censored("Chocolate Rain"); // 'Ch*c*l*t* R**n'
 ```
 
-여기서 하나나 두개의 인자를 함수에 "미리" 설정하고 함수는 이 인자들을 기억하는 것을 볼 수 있어요.
-
-저는 당신이 Mostly Adequate repository (`git clone https://github.com/MostlyAdequate/mostly-adequate-guide.git`)를 클론하고 위의 코드를 복사한 후에 REPL에서 돌려보는 것을 추천해요. 커리를 해주는 함수는 부록에 정의된 다른 것들과 마찬가지로 `support/index.js` 모듈에 있습니다.
-
-아니면 `npm`에 배포된 버전을 한번 보세요.
-
-```
-npm install @mostly-adequate/support
-```
+함수에 몇 개의 인자를 "미리" 채워두면 함수가 그 인자를 기억하고 있다가, 나머지 인자가 들어왔을 때 실행되는 것을 볼 수 있습니다.
 
 ## 말장난 조금 더 / 특별한 소스
 
-커링은 여러 방면으로 유용합니다. 우리는 `hasLetterR`과 `removeStringsWithoutRs`, `censored`의 예에서 기본 함수에 몇가지 인자를 줌으로써 새로운 함수를 만드는 것을 봤어요.
+커링은 여러 방면으로 유용합니다. 우리는 기본 함수에 인자를 부분적으로 넘겨줌으로써 `hasLetterR`, `removeStringsWithoutRs`, `censored` 같은 새로운 함수들을 즉석에서 만들어낼 수 있었습니다.
 
-또한 하나의 인자에만 작용하는 함수가 배열에 작용할 수 있도록 `map`으로 감싸는 것도 보았지요.
+또한 단일 원소에 작용하는 함수를 `map`으로 감싸 배열 전체에 작용하도록 확장할 수도 있습니다:
 
 ```js
 const getChildren = (x) => x.childNodes;
 const allTheChildren = map(getChildren);
 ```
 
-보통 함수가 예상하는 것보다 덜 인자를 넘겨주는 것을 **부분 적용(partial application)**이라고 부릅니다. 함수에 부분 적용을 하면 보일러 플레이트 코드를 많이 줄여줍니다. losash의 커리되지 않은 `map`을 위의 `allTheChildren`에 사용하는 것을 생각해봅시다. 인자의 순서가 다르다는 것을 눈여겨보세요.
+함수가 기대하는 것보다 적은 인자를 넘겨주는 것을 **부분 적용(partial application)**이라고 부릅니다. 부분 적용을 활용하면 불필요한 보일러플레이트 코드를 획기적으로 줄일 수 있습니다.
 
-```js
-const allTheChildren = (elements) => map(elements, getChildren);
-```
-
-우리는 그냥 인라인에서 `map(getChildren)`으로 호출할 수 있기 때문에 보통 배열에 적용되는 함수를 따로 정의하지는 않습니다. `sort`, `filter`와 다른 고차 함수들도 마찬가지입니다(**고차 함수**는 함수를 받거나 반환하는 함수입니다.).
-
-**순수 함수**에 대해서 말할 때 그들이 1개의 입력과 1개의 출력을 가지고 있다고 말했지요. 바로 커링이 이것을 합니다. 하나의 인자를 받을 때마다 나머지 인자를 기대하는 함수를 반환합니다. 이것이 오래된 스포츠는 1대 1의 입력입니다.
-
-출력이 다른 함수이지만 이것은 순수합니다. 우리는 한번에 한개 이상의 인자를 줄 수도 있지만 이것은 단순히 편의를 위해 여분의 `()`를 제거하는 것으로 볼 수 있어요.
+**순수 함수**는 1개의 입력과 1개의 출력을 가집니다. 커링은 바로 이것을 완벽하게 구현해 줍니다. 인자를 하나 받을 때마다 나머지 인자를 기다리는 새로운 함수를 반환하므로, 수학적인 함수의 정의(1대 1 대응)를 온전히 유지할 수 있습니다.
 
 ## 요약
 
-커링은 편리하고 저는 매일 커리된 함수와 함께하는 것을 즐기고 있어요. 커링은 함수형 프로그래밍을 좀 덜 장황하고 지루하게 만들어주는 도구입니다.
+커링은 함수형 프로그래밍을 훨씬 덜 장황하고 즐겁게 만들어주는 핵심 도구입니다. 적은 수의 인자만 넘겨 즉석에서 재사용 가능한 새로운 함수를 조립할 수 있으며, 다중 인자 함수에서도 수학적인 엄밀함을 유지할 수 있습니다.
 
-우리는 인자를 조금만 넘겨주면서 즉석에서 유용하고 새로운 함수를 만들 수 있어요. 또 함수가 여러 인자를 요구함에도 수학적인 함수 정의를 얻을 수 있어요.
-
-이제 또 다른 도구인 함성(`compose`)를 만나볼까요?
-
-[Chapter 05: Coding by Composing](ch05.md)
+이제 또 다른 핵심 도구인 **합성(`compose`)**을 만나볼까요?
 
 ## 연습문제
 
 #### 연습문제에 대하여
 
-Throughout the book, you might encounter an 'Exercises' section like this one. Exercises can be
-done directly in-browser provided you're reading from [gitbook](https://mostly-adequate.gitbooks.io/mostly-adequate-guide) (recommended).
+책을 읽다 보면 이와 같은 '연습문제' 섹션을 만날 수 있습니다. [Gitbook](https://mostly-adequate.gitbooks.io/mostly-adequate-guide)에서 읽고 계시다면 브라우저에서 직접 연습문제를 풀 수 있습니다(권장).
 
-Note that, for all exercises of the book, you always have a handful of helper functions
-available in the global scope. Hence, anything that is defined in [Appendix A](./appendix_a.md),
-[Appendix B](./appendix_b.md) and [Appendix C](./appendix_c.md) is available for you! And, as
-if it wasn't enough, some exercises will also define functions specific to the problem
-they present; as a matter of fact, consider them available as well.
+책의 모든 연습문제에서는 전역 스코프에서 사용 가능한 유용한 헬퍼 함수들이 항상 제공됩니다. 따라서 [부록 A](./appendix_a.md), [부록 B](./appendix_b.md), [부록 C](./appendix_c.md)에 정의된 모든 것을 바로 사용할 수 있습니다!
 
-> Hint: you can submit your solution by doing `Ctrl + Enter` in the embedded editor!
+#### 로컬 환경에서 연습문제 실행하기 (선택사항)
 
-#### Running Exercises on Your Machine (optional)
+- 저장소 클론: `git clone https://github.com/MostlyAdequate/mostly-adequate-guide-kr.git`
+- exercises 디렉토리 이동: `cd mostly-adequate-guide-kr/exercises`
+- 의존성 설치: `pnpm install`
+- 정답 검증: `pnpm run ch04`
 
-Should you prefer to do exercises directly in files using your own editor:
+#### 연습해 봅시다!
 
-- clone the repository (`git clone git@github.com:MostlyAdequate/mostly-adequate-guide.git`)
-- go in the _exercises_ section (`cd mostly-adequate-guide/exercises`)
-- install the necessary plumbing using [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) (`npm install`)
-- complete answers by modifying the files named \*exercises\_\*\* in the corresponding chapter's folder
-- run the correction with npm (e.g. `npm run ch04`)
-
-Unit tests will run against your answers and provide hints in case of mistake. By the by, the
-answers to the exercises are available in files named \*answers\_\*\*.
-
-#### Let's Practice!
-
-{% exercise %}  
-Refactor to remove all arguments by partially applying the function.
+{% exercise %}
+함수를 부분 적용하여 모든 인자를 제거하도록 리팩토링하세요.
 
 {% initial src="./exercises/ch04/exercise_a.js#L3;" %}
 
@@ -131,15 +96,15 @@ Refactor to remove all arguments by partially applying the function.
 const words = (str) => split(" ", str);
 ```
 
-{% solution src="./exercises/ch04/solution_a.js" %}  
-{% validation src="./exercises/ch04/validation_a.js" %}  
-{% context src="./exercises/support.js" %}  
+{% solution src="./exercises/ch04/solution_a.js" %}
+{% validation src="./exercises/ch04/validation_a.js" %}
+{% context src="./exercises/support.js" %}
 {% endexercise %}
 
 ---
 
-{% exercise %}  
-Refactor to remove all arguments by partially applying the functions.
+{% exercise %}
+함수들을 부분 적용하여 모든 인자를 제거하도록 리팩토링하세요.
 
 {% initial src="./exercises/ch04/exercise_b.js#L3;" %}
 
@@ -147,21 +112,21 @@ Refactor to remove all arguments by partially applying the functions.
 const filterQs = (xs) => filter((x) => match(/q/i, x), xs);
 ```
 
-{% solution src="./exercises/ch04/solution_b.js" %}  
-{% validation src="./exercises/ch04/validation_b.js" %}  
-{% context src="./exercises/support.js" %}  
+{% solution src="./exercises/ch04/solution_b.js" %}
+{% validation src="./exercises/ch04/validation_b.js" %}
+{% context src="./exercises/support.js" %}
 {% endexercise %}
 
 ---
 
-Considering the following function:
+다음 함수를 고려해 봅시다:
 
 ```js
 const keepHighest = (x, y) => (x >= y ? x : y);
 ```
 
-{% exercise %}  
-Refactor `max` to not reference any arguments using the helper function `keepHighest`.
+{% exercise %}
+도우미 함수 `keepHighest`를 사용하고 인자를 직접 참조하지 않도록 `max`를 리팩토링하세요.
 
 {% initial src="./exercises/ch04/exercise_c.js#L7;" %}
 
@@ -169,7 +134,9 @@ Refactor `max` to not reference any arguments using the helper function `keepHig
 const max = (xs) => reduce((acc, x) => (x >= acc ? x : acc), -Infinity, xs);
 ```
 
-{% solution src="./exercises/ch04/solution_c.js" %}  
-{% validation src="./exercises/ch04/validation_c.js" %}  
-{% context src="./exercises/support.js" %}  
+{% solution src="./exercises/ch04/solution_c.js" %}
+{% validation src="./exercises/ch04/validation_c.js" %}
+{% context src="./exercises/support.js" %}
 {% endexercise %}
+
+[05 장: 합성으로 코딩하기](ch05-kr.md)
